@@ -65,7 +65,7 @@ Full-width time-series charts (daily/weekly granularity) for each metric. Per-pe
 Unified view grouped by detection type: statistical outliers, trend declines, top/bottom performers.
 
 ### Settings (`/settings`)
-- GitHub PAT (masked input + test connection)
+- GitHub connection (Sign in with GitHub / connected login + Disconnect)
 - Repos table (add/remove, search GitHub, last sync time per repo)
 - File exclusion glob patterns (add/remove, preview excluded count)
 - Churn config (window days, decline threshold)
@@ -75,7 +75,7 @@ Unified view grouped by detection type: statistical outliers, trend declines, to
 
 ### Initial Setup
 1. Navigate to Settings
-2. Enter GitHub PAT and test connection
+2. Sign in with GitHub
 3. Add repositories by owner/name
 4. Trigger initial sync (6-month backfill)
 5. Navigate to Dashboard to see metrics

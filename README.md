@@ -10,37 +10,17 @@ npm run db:migrate
 npm run dev
 ```
 
-Then open [http://localhost:3000](http://localhost:3000) and configure your GitHub PAT and repositories in **Settings**.
+Then open [http://localhost:3000](http://localhost:3000) and connect GitHub and add your repositories in **Settings**.
 
 ### GitHub authentication
 
-GitHub authentication can be configured in either of two ways:
+Authentication is GitHub OAuth. Set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`
+in `.env.local`, then use **Settings** -> **Sign in with GitHub**. The resulting
+token is stored in the local SQLite database under the `github_token` setting, and
+**Disconnect** revokes the grant with GitHub before deleting it.
 
-1. Set `GITHUB_PAT` in `.env.local`:
-
-   ```bash
-   GITHUB_PAT=github_pat_...
-   ```
-
-   Restart the dev server after changing `.env.local`. The app will use this
-   token without storing it in the local SQLite database. If a token is also
-   saved through Settings, the saved token takes precedence.
-
-2. Configure GitHub OAuth with `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`,
-   then use **Settings** -> **Sign in with GitHub**. OAuth stores the resulting
-   token in the local SQLite database.
-
-When using `GITHUB_PAT`, the app only reads repositories that you add in
-**Settings** as `owner/repo`; it does not auto-discover or sync every repository
-the token can access.
-
-For a fine-grained PAT:
-
-- Set **Repository access** to **Only selected repositories**.
-- Select the repositories you plan to add in Git Pulse.
-- Set repository **Pull requests** permission to **Read**.
-- Leave other repository permissions unset. **Metadata: Read** is included
-  automatically by GitHub for selected repositories.
+The app only reads repositories that you add in **Settings** as `owner/repo`; it
+does not auto-discover or sync every repository the token can access.
 
 ### Weekly AI summaries
 
@@ -78,7 +58,7 @@ Weekly summaries require an Anthropic API key. Configure it in either place:
 | `/trends` | Time-series charts for all metrics |
 | `/prs` | Open PR aging table |
 | `/outliers` | All detected outliers grouped by type |
-| `/settings` | GitHub PAT, repos, file exclusion globs, churn config |
+| `/settings` | GitHub connection, repos, file exclusion globs, churn config |
 
 ## Tech stack
 

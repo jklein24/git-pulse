@@ -43,6 +43,13 @@
       "when": 1780077091564,
       "tag": "0005_unique_gateway",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1785798505910,
+      "tag": "0006_rename_github_token",
+      "breakpoints": true
     }
   ]
 }
