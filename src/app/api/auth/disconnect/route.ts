@@ -10,7 +10,7 @@ export async function POST() {
   const clientSecret = process.env.GITHUB_CLIENT_SECRET;
 
   if (clientId && clientSecret) {
-    const stored = await db.select().from(settings).where(eq(settings.key, "github_pat"));
+    const stored = await db.select().from(settings).where(eq(settings.key, "github_token"));
     const token = stored[0]?.value;
 
     if (token) {
@@ -30,7 +30,7 @@ export async function POST() {
     }
   }
 
-  await db.delete(settings).where(inArray(settings.key, ["github_pat", "github_login"]));
+  await db.delete(settings).where(inArray(settings.key, ["github_token", "github_login"]));
 
   return NextResponse.json({ disconnected: true });
 }
