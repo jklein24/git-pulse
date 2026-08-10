@@ -8,7 +8,7 @@
 | Charts | Recharts | React-native charting, composable, good for dashboards |
 | Database | SQLite via Drizzle ORM + better-sqlite3 | Local-first, zero config, fast analytics queries |
 | GitHub API | Hybrid GraphQL + REST via Octokit | GraphQL for bulk PR/review fetching, REST for per-file stats |
-| Auth | GitHub PAT (v1) | Simple for local use; OAuth for future team deployment |
+| Auth | GitHub OAuth | Token obtained via `/api/auth/github` -> callback, stored in `settings.github_token` |
 
 ### Why Drizzle over Prisma
 Analytics dashboards need complex aggregate queries (GROUP BY, window functions). Drizzle exposes SQL directly via its query builder and `sql` tag, has near-zero overhead with better-sqlite3, and provides full TypeScript inference.
@@ -56,7 +56,7 @@ Analytics dashboards need complex aggregate queries (GROUP BY, window functions)
 
 **settings** — key-value config
 - `key` TEXT PRIMARY KEY, `value` TEXT
-- Keys: `github_pat`, `exclude_globs`, `churn_window_days`
+- Keys: `github_token`, `github_login`, `exclude_globs`, `churn_window_days`
 
 ### Design Decisions
 - **Timestamps as Unix integers** for direct SQL comparison

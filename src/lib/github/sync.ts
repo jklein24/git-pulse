@@ -262,9 +262,9 @@ export async function syncRepo(repoId: number, opts?: { backfill?: boolean }): P
   log(repoFullName, `Starting sync (${syncMode})`);
 
   const githubToken = await getGitHubToken();
-  if (!githubToken) throw new Error("GitHub not connected — sign in via Settings or set GITHUB_PAT");
+  if (!githubToken) throw new Error("GitHub not connected — sign in via Settings");
 
-  const client = createGitHubClient(githubToken.token);
+  const client = createGitHubClient(githubToken);
   const excludeGlobs = await getExcludeGlobs();
 
   if (excludeGlobs.length > 0) {

@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
   if (body.action === "auto-detect") {
     const githubToken = await getGitHubToken();
     if (!githubToken) {
-      return NextResponse.json({ error: "GitHub not connected — sign in via Settings or set GITHUB_PAT" }, { status: 400 });
+      return NextResponse.json({ error: "GitHub not connected — sign in via Settings" }, { status: 400 });
     }
 
     const allUsers = await db.select().from(users);
@@ -67,7 +67,7 @@ export async function POST(request: NextRequest) {
       if (user.email) continue;
       try {
         const res = await fetch(`https://api.github.com/users/${user.githubLogin}`, {
-          headers: { Authorization: `token ${githubToken.token}` },
+          headers: { Authorization: `token ${githubToken}` },
         });
         if (res.ok) {
           const data = await res.json();
