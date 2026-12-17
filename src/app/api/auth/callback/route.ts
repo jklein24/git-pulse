@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
   }
 
   await db.insert(settings)
-    .values({ key: "github_pat", value: token })
+    .values({ key: "github_token", value: token })
     .onConflictDoUpdate({ target: settings.key, set: { value: token } });
 
   await db.insert(settings)

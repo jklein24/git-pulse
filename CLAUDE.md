@@ -10,7 +10,8 @@ npm run db:migrate
 npm run dev
 ```
 
-Configure your GitHub PAT and repos in the Settings page at `/settings`.
+Sign in with GitHub (OAuth) and configure repos in the Settings page at `/settings`.
+Requires `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` in `.env.local`.
 
 ## Tech Stack
 
@@ -36,7 +37,7 @@ src/
     prs/                  # Open PR aging table
     trends/               # Time-series charts for all metrics
     outliers/             # Statistical + trend outlier detection
-    settings/             # PAT, repos, globs, churn config
+    settings/             # GitHub connection, repos, globs, churn config
   components/
     charts/               # One chart component per metric
     layout/               # AppShell, Sidebar, Header, MetricCard, DateRangePicker
