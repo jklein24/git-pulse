@@ -55,6 +55,20 @@ Weekly summaries require an Anthropic API key. Configure it in either place:
 2. Enter the API key in **Settings** under **Claude Code Analytics**. The
    Settings value takes precedence over `.env.local` when both are present.
 
+### Good reviews from Zeus
+
+The leaderboard can show a **Good reviews** column: Frost-dex awards Faraday
+gives for helpful human reviews of other people's PRs. Zeus leaves out reviews
+of PRs the reviewer worked on, including bolt PRs they launched, owned or
+claimed. Set both in `.env.local` and restart the dev server:
+
+```bash
+ZEUS_URL=https://your-zeus-host
+ZEUS_DINO_TOKEN=boltdino_...   # mint one in Zeus (Dino-dex API tokens)
+```
+
+The column is hidden when either is unset or Zeus is unreachable.
+
 ## What it tracks
 
 - **Team Throughput** — weekly PRs merged, lines of code, PRs per contributor

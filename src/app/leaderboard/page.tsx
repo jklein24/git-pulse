@@ -11,6 +11,7 @@ interface LeaderboardEntry {
   linesAdded: number;
   linesDeleted: number;
   reviewCount: number;
+  goodReviews?: number;
   medianMergeTimeHours: number;
   aiSessions?: number;
   aiPrPercent?: number;
@@ -24,6 +25,7 @@ type SortKey =
   | "trueThroughput"
   | "linesAdded"
   | "reviewCount"
+  | "goodReviews"
   | "medianMergeTimeHours"
   | "aiSessions"
   | "aiPrPercent";
@@ -36,6 +38,7 @@ const NUMERIC_DEFAULT_DIRECTION: Record<SortKey, SortDirection> = {
   trueThroughput: "desc",
   linesAdded: "desc",
   reviewCount: "desc",
+  goodReviews: "desc",
   medianMergeTimeHours: "asc",
   aiSessions: "desc",
   aiPrPercent: "desc",
@@ -64,6 +67,7 @@ export default function LeaderboardPage() {
   const { startDate, endDate } = useDateRange();
   const [data, setData] = useState<LeaderboardEntry[]>([]);
   const [hasAiData, setHasAiData] = useState(false);
+  const [hasGoodReviews, setHasGoodReviews] = useState(false);
   const [loading, setLoading] = useState(true);
   const [sortKey, setSortKey] = useState<SortKey>("trueThroughput");
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
@@ -75,6 +79,7 @@ export default function LeaderboardPage() {
       .then((d) => {
         setData(d.leaderboard || d);
         setHasAiData(d.hasAiData || false);
+        setHasGoodReviews(d.hasGoodReviews || false);
         setLoading(false);
       });
   }, [startDate, endDate]);
@@ -145,6 +150,15 @@ export default function LeaderboardPage() {
                 <th className={headerClass("right", "reviewCount")} onClick={() => handleSort("reviewCount")}>
                   Reviews <span className="ml-1 opacity-60">{sortIndicator(sortKey === "reviewCount", sortDirection)}</span>
                 </th>
+                {hasGoodReviews && (
+                  <th
+                    className={headerClass("right", "goodReviews")}
+                    onClick={() => handleSort("goodReviews")}
+                    title="Frost-dex awards from Zeus: helpful human reviews of other people's PRs"
+                  >
+                    Good reviews <span className="ml-1 opacity-60">{sortIndicator(sortKey === "goodReviews", sortDirection)}</span>
+                  </th>
+                )}
                 <th className={headerClass("right", "medianMergeTimeHours")} onClick={() => handleSort("medianMergeTimeHours")}>
                   Merge (h) <span className="ml-1 opacity-60">{sortIndicator(sortKey === "medianMergeTimeHours", sortDirection)}</span>
                 </th>
@@ -184,6 +198,7 @@ export default function LeaderboardPage() {
                     <span className="text-danger">-{entry.linesDeleted.toLocaleString()}</span>
                   </td>
                   <td className="px-4 py-3 text-right font-mono text-text-primary">{entry.reviewCount}</td>
+                  {hasGoodReviews && <td className="px-4 py-3 text-right font-mono text-sky-400">{entry.goodReviews ?? 0}</td>}
                   <td className="px-4 py-3 text-right font-mono text-text-secondary">{entry.medianMergeTimeHours}</td>
                   {hasAiData && <td className="px-4 py-3 text-right font-mono text-violet-400">{entry.aiSessions ?? 0}</td>}
                   {hasAiData && <td className="px-4 py-3 text-right font-mono text-text-secondary">{entry.aiPrPercent ?? 0}%</td>}

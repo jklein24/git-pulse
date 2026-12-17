@@ -5,6 +5,7 @@ import { getReviewLoad } from "@/lib/metrics/review-load";
 import { getMergeTimePerPerson } from "@/lib/metrics/merge-time";
 import { getPerPersonAiStats } from "@/lib/metrics/ai-usage";
 import { computeAllScores, aggregatePerPerson } from "@/lib/metrics/true-throughput";
+import { getGoodReviewsPerPerson } from "@/lib/zeus/good-reviews";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -12,13 +13,17 @@ export async function GET(request: NextRequest) {
   const startDate = Number(searchParams.get("startDate")) || now - 30 * 86400;
   const endDate = Number(searchParams.get("endDate")) || now;
 
-  const [prsMerged, lines, reviews, mergeTimes, aiStats, ttPerPerson] = await Promise.all([
+  const [prsMerged, lines, reviews, mergeTimes, aiStats, ttPerPerson, goodReviews] = await Promise.all([
     getPrsMergedPerPerson(startDate, endDate),
     getLinesPerPerson(startDate, endDate),
     getReviewLoad(startDate, endDate),
     getMergeTimePerPerson(startDate, endDate),
     getPerPersonAiStats(startDate, endDate).catch(() => []),
     computeAllScores(startDate, endDate).then(aggregatePerPerson).catch(() => []),
+    getGoodReviewsPerPerson(startDate, endDate).catch((err) => {
+      console.warn(err);
+      return [];
+    }),
   ]);
 
   const people: Record<string, {
@@ -28,6 +33,7 @@ export async function GET(request: NextRequest) {
     linesAdded: number;
     linesDeleted: number;
     reviewCount: number;
+    goodReviews: number;
     medianMergeTimeHours: number | null;
     aiSessions: number;
     aiPrPercent: number;
@@ -44,6 +50,7 @@ export async function GET(request: NextRequest) {
         linesAdded: 0,
         linesDeleted: 0,
         reviewCount: 0,
+        goodReviews: 0,
         medianMergeTimeHours: null,
         aiSessions: 0,
         aiPrPercent: 0,
@@ -92,8 +99,15 @@ export async function GET(request: NextRequest) {
     }
   }
 
+  const peopleByLogin = new Map(Object.values(people).map((p) => [p.login.toLowerCase(), p]));
+  for (const row of goodReviews) {
+    const p = peopleByLogin.get(row.login.toLowerCase());
+    if (p) p.goodReviews = row.goodReviews;
+  }
+
   const leaderboard = Object.values(people).sort((a, b) => b.prsMerged - a.prsMerged);
   const hasAiData = aiStats.length > 0;
+  const hasGoodReviews = goodReviews.length > 0;
 
-  return NextResponse.json({ leaderboard, hasAiData });
+  return NextResponse.json({ leaderboard, hasAiData, hasGoodReviews });
 }
